@@ -1,0 +1,4 @@
+-r requirements.txt
+# Additional libraries for the tests and the experimental light profile.
+UnityPy==1.25.4
+numpy==2.3.2

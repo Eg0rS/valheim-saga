@@ -1,0 +1,12 @@
+<Project>
+  <Import Project="ServerReferences.props" />
+  <PropertyGroup>
+    <Version>0.1.1</Version>
+    <DebugType>none</DebugType>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="UnityEngine.AssetBundleModule" HintPath="$(Managed)/UnityEngine.AssetBundleModule.dll" />
+    <Reference Include="Mono.Cecil" HintPath="$(Loader)/Mono.Cecil.dll" />
+  </ItemGroup>
+</Project>

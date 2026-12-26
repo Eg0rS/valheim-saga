@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../Common.props" />
+  <ItemGroup>
+    <Compile Include="Patcher.cs;BundleHooks.cs;../Shared/Store.cs;../Shared/Fingerprint.cs" />
+  </ItemGroup>
+</Project>

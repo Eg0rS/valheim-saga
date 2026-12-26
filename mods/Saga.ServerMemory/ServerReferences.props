@@ -1,0 +1,34 @@
+<Project>
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Optimize>true</Optimize>
+    <NuGetAudit>false</NuGetAudit>
+    <ServerDir Condition="'$(ServerDir)'==''">$(VALHEIM_SERVER_DIR)</ServerDir>
+    <Managed>$(ServerDir)/valheim_server_Data/Managed</Managed>
+    <Loader Condition="'$(Loader)'==''">$(ServerDir)/BepInEx/core</Loader>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemDefinitionGroup>
+    <Reference>
+      <ExternallyResolved>true</ExternallyResolved>
+      <Private>false</Private>
+    </Reference>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <Reference Include="BepInEx" HintPath="$(Loader)/BepInEx.dll" />
+    <Reference Include="0Harmony" HintPath="$(Loader)/0Harmony.dll" />
+    <Reference Include="assembly_valheim" HintPath="$(Managed)/assembly_valheim.dll" />
+    <Reference Include="assembly_utils" HintPath="$(Managed)/assembly_utils.dll" />
+    <Reference Include="assembly_guiutils" HintPath="$(Managed)/assembly_guiutils.dll" />
+    <Reference Include="SoftReferenceableAssets" HintPath="$(Managed)/SoftReferenceableAssets.dll" />
+    <Reference Include="UnityEngine" HintPath="$(Managed)/UnityEngine.dll" />
+    <Reference Include="UnityEngine.CoreModule" HintPath="$(Managed)/UnityEngine.CoreModule.dll" />
+    <Reference Include="Splatform" HintPath="$(Managed)/Splatform.dll" />
+  </ItemGroup>
+  <Target Name="CheckServer" BeforeTargets="ResolveReferences">
+    <Error Condition="!Exists('$(Loader)/BepInEx.dll') Or !Exists('$(Managed)/assembly_valheim.dll')" Text="Supply -p:ServerDir=.../game from the unpacked Linux server." />
+  </Target>
+</Project>

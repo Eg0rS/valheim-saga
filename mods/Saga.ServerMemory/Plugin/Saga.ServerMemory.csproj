@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../Common.props" />
+  <ItemGroup>
+    <Compile Include="Plugin.cs;../Shared/SweepPolicy.cs;../Shared/ProcStatus.cs" />
+  </ItemGroup>
+</Project>

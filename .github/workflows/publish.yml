@@ -1,0 +1,125 @@
+# Sends a published GitHub release to Thunderstore and Nexus Mods.
+# Release tag: saga-keepopen-v0.1.0, saga-combat-v0.1.0 or saga-servermemory-v0.1.1.
+# Assets: Saga_<Mod>-<version>-thunderstore.zip for Thunderstore, Saga_<Mod>-<version>.zip for Nexus Mods.
+# A site without its key or ID is skipped.
+name: Publish
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing release tag, for example saga-keepopen-v0.1.0
+        required: true
+      site:
+        description: Where to send it
+        type: choice
+        options: [both, thunderstore, nexus]
+        default: both
+      check_only:
+        description: Check the files and stop
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-${{ inputs.tag || github.ref_name }}
+
+env:
+  TAG: ${{ inputs.tag || github.event.release.tag_name }}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      mod: ${{ steps.files.outputs.mod }}
+      version: ${{ steps.files.outputs.version }}
+      nexus_file: ${{ steps.files.outputs.nexus_file }}
+    steps:
+      - id: files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          NEXUS_FILES: ${{ vars.NEXUS_FILES || '{}' }}
+        run: |
+          set -euo pipefail
+          [[ "$TAG" =~ ^saga-(keepopen|combat|servermemory)-v([0-9]+\.[0-9]+\.[0-9]+)$ ]] || { echo "::error::Unknown tag $TAG"; exit 1; }
+          version="${BASH_REMATCH[2]}"
+          case "${BASH_REMATCH[1]}" in keepopen) mod=KeepOpen ;; combat) mod=Combat ;; servermemory) mod=ServerMemory ;; esac
+          name="Saga_$mod-$version"
+          mkdir files
+          gh release download "$TAG" --dir files --pattern "$name.zip" --pattern "$name-thunderstore.zip"
+          for zip in "files/$name.zip" "files/$name-thunderstore.zip"; do unzip -tq "$zip"; done
+          unzip -p "files/$name-thunderstore.zip" manifest.json |
+            jq -e --arg name "Saga_$mod" --arg version "$version" '.name == $name and .version_number == $version' > /dev/null ||
+            { echo "::error::manifest.json does not match $TAG"; exit 1; }
+          {
+            echo "mod=$mod"
+            echo "version=$version"
+            echo "nexus_file=$(jq -r --arg mod "$mod" '.[$mod] // empty' <<< "$NEXUS_FILES")"
+          } >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: files
+          path: files
+
+  thunderstore:
+    needs: check
+    if: vars.THUNDERSTORE_TEAM != '' && !inputs.check_only && inputs.site != 'nexus'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: files
+      - env:
+          MOD: ${{ needs.check.outputs.mod }}
+          VERSION: ${{ needs.check.outputs.version }}
+          TEAM: ${{ vars.THUNDERSTORE_TEAM }}
+          TCLI_AUTH_TOKEN: ${{ secrets.THUNDERSTORE_TOKEN }}
+          DOTNET_ROLL_FORWARD: Major
+        run: |
+          set -euo pipefail
+          case "$MOD" in
+            KeepOpen)     categories='"mods", "client-side", "utility", "ai-generated"' ;;
+            Combat)       categories='"mods", "client-side", "server-side", "enemies", "ai-generated"' ;;
+            ServerMemory) categories='"mods", "server-side", "tools", "ai-generated"' ;;
+          esac
+          cat > thunderstore.toml <<EOF
+          [config]
+          schemaVersion = "0.0.1"
+          [package]
+          namespace = "$TEAM"
+          name = "Saga_$MOD"
+          versionNumber = "$VERSION"
+          description = "Saga $MOD"
+          websiteUrl = "https://github.com/$GITHUB_REPOSITORY"
+          containsNsfwContent = false
+          [publish]
+          repository = "https://thunderstore.io"
+          communities = [ "valheim" ]
+          [publish.categories]
+          valheim = [ $categories ]
+          EOF
+          dotnet tool install tcli --version 0.2.4 --tool-path "$RUNNER_TEMP/tcli"
+          "$RUNNER_TEMP/tcli/tcli" publish --file "Saga_$MOD-$VERSION-thunderstore.zip"
+
+  nexus:
+    needs: check
+    if: needs.check.outputs.nexus_file != '' && !inputs.check_only && inputs.site != 'thunderstore'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: files
+      - uses: Nexus-Mods/upload-action@98532f7670c27cbecc78fae03fa3e278147827e2 # v1.0.0-beta.11
+        with:
+          api_key: ${{ secrets.NEXUSMODS_API_KEY }}
+          file_id: ${{ needs.check.outputs.nexus_file }}
+          filename: Saga_${{ needs.check.outputs.mod }}-${{ needs.check.outputs.version }}.zip
+          version: ${{ needs.check.outputs.version }}
+          display_name: Saga ${{ needs.check.outputs.mod }}
+          archive_existing_version: true
+          update_mod_version: true

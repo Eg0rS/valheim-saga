@@ -1,0 +1,81 @@
+{
+  "KeepOpen": {
+    "folder": "Saga.KeepOpen",
+    "version": "0.1.0",
+    "summary": "Keep chests and inventory open when pressing Use. Client only. / Клавиша взаимодействия больше не закрывает инвентарь и сундук.",
+    "changes": "First separate client build. Keeps the Use action from closing inventory and preserves the other close controls.",
+    "dependencies": [
+      "denikson-BepInExPack_Valheim-5.4.2360"
+    ],
+    "files": [
+      {
+        "src": "KeepOpen/Saga.KeepOpen.dll",
+        "dst": "BepInEx/plugins/Saga.KeepOpen/Saga.KeepOpen.dll",
+        "from": "compiled"
+      }
+    ]
+  },
+  "Combat": {
+    "folder": "Saga.Combat",
+    "version": "0.1.0",
+    "summary": "Read enemy wind-ups and counter after a miss. 42 profiles across eight styles. Client and server. / Замахи, блоки и окна для контратак.",
+    "changes": "First separate build with eight enemy styles, shared cues and the saga_rhythm inspection command.",
+    "dependencies": [
+      "denikson-BepInExPack_Valheim-5.4.2360",
+      "ValheimModding-Jotunn-2.30.3"
+    ],
+    "files": [
+      {
+        "src": "Combat/Saga.Combat.dll",
+        "dst": "BepInEx/plugins/Saga.Combat/Saga.Combat.dll",
+        "from": "compiled"
+      }
+    ]
+  },
+  "ServerMemory": {
+    "folder": "Saga.ServerMemory",
+    "version": "0.1.1",
+    "summary": "Dedicated server disk cache for mod AssetBundles. Local preparation required. / Кэш ресурсов модов на диске для выделенного сервера.",
+    "changes": "Standalone preloader, server plugin and local cache builder. Use the exact profile. No cache files are distributed.",
+    "dependencies": [
+      "denikson-BepInExPack_Valheim-5.4.2360"
+    ],
+    "files": [
+      {
+        "src": "ServerMemory/Saga.ServerMemory.dll",
+        "dst": "BepInEx/plugins/Saga.ServerMemory/Saga.ServerMemory.dll",
+        "from": "compiled"
+      },
+      {
+        "src": "Patcher/Saga.ServerMemory.Patcher.dll",
+        "dst": "BepInEx/patchers/Saga.ServerMemory/Saga.ServerMemory.Patcher.dll",
+        "from": "compiled"
+      },
+      {
+        "src": "tools/saga-server-bundles/build_store.py",
+        "dst": "BepInEx/plugins/Saga.ServerMemory/tools/saga-server-bundles/build_store.py",
+        "from": "source"
+      },
+      {
+        "src": "tools/saga-server-bundles/unityfs.py",
+        "dst": "BepInEx/plugins/Saga.ServerMemory/tools/saga-server-bundles/unityfs.py",
+        "from": "source"
+      },
+      {
+        "src": "tools/saga-server-bundles/requirements.txt",
+        "dst": "BepInEx/plugins/Saga.ServerMemory/tools/saga-server-bundles/requirements.txt",
+        "from": "source"
+      },
+      {
+        "src": "tools/saga-server-bundles/strip_meshes.py",
+        "dst": "BepInEx/plugins/Saga.ServerMemory/tools/saga-server-bundles/strip_meshes.py",
+        "from": "source"
+      },
+      {
+        "src": "tools/saga-server-bundles/requirements-dev.txt",
+        "dst": "BepInEx/plugins/Saga.ServerMemory/tools/saga-server-bundles/requirements-dev.txt",
+        "from": "source"
+      }
+    ]
+  }
+}
